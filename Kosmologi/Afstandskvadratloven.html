@@ -545,7 +545,7 @@ function MQFIT(w,sizeFn){
 </script>
 <script>
 window.__SRC='<!doctype html>\n'+document.documentElement.outerHTML;
-const VERSION='4.2',VDATE='01.12.2026';
+const VERSION='4.3',VDATE='02.12.2026';
 const $=id=>document.getElementById(id);
 $('ver').textContent='Version '+VERSION+' · '+VDATE;
 const PI=Math.PI,D2R=PI/180;
@@ -930,8 +930,8 @@ function loadT(){let d=null;try{d=JSON.parse(localStorage.getItem(TKEY())||'null
   xFill();pfFill();tbFill();
   document.querySelectorAll('[name=q3]').forEach(i=>i.checked=i.value===T.t3.choice);taskTexts();marks();updStat();}
 function taskTexts(){const m=T.my;
-  $('t1txt').innerHTML='Effekten af din stjerne kendes, for eksempel fordi den ligner Solen eller er en cepheide: '+sym('P')+' = '+sciH(m.P1,1)+' W. Ved Jorden måler du '+sym('I')+' = '+sciH(m.I1,2)+' '+WM2H+'. Beregn afstanden i fire trin. Tjek bagefter med modellen.';
-  $('t2txt').innerHTML='Med parallaksemetoden har man fundet, at din stjerne er '+sym('r')+' = '+m.r2+' ly væk. Ved Jorden måler du '+sym('I')+' = '+sciH(m.I2,2)+' '+WM2H+'. Beregn effekten i fire trin. Tjek bagefter med modellen.';
+  $('t1txt').innerHTML='Effekten af din stjerne kendes, for eksempel fordi den ligner Solen eller er en cepheide: '+sym('P')+' = '+sciH(m.P1,1)+' W. Ved Jorden måler du '+sym('I')+' = '+sciH(m.I1,2)+' '+WM2H+'. Beregn afstanden i fire trin – hvert trin tjekkes, så snart du har skrevet det. Tjek til sidst med modellen.';
+  $('t2txt').innerHTML='Med parallaksemetoden har man fundet, at din stjerne er '+sym('r')+' = '+m.r2+' ly væk. Ved Jorden måler du '+sym('I')+' = '+sciH(m.I2,2)+' '+WM2H+'. Beregn effekten i fire trin – hvert trin tjekkes, så snart du har skrevet det. Tjek til sidst med modellen.';
   $('t3txt').innerHTML='Stjernen lyser med effekten '+sciH(m.P3,1)+' W. Mål intensiteten i afstandene 10, 20, 30, 40 og 60 ly (brug knapperne under Styr selv), og gem hver måling.';
   const c=$('chips3');c.querySelectorAll('button').forEach(b=>b.remove());[10,20,30,40,60].forEach(r=>{const b=document.createElement('button');b.type='button';b.textContent=r+' ly';b.addEventListener('click',()=>{userTouch();tweenR(r,500);});c.appendChild(b);});}
 function toast(t){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el);}el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true;},3600);}
@@ -945,36 +945,54 @@ function updStat(){$('okB').textContent=T.okB?'✓':'';$('ok1').textContent=T.ok
   $('n3').textContent=T.t3.meas.length+' målinger gemt';if(window.__fit)window.__fit();}
 const near=(v,t,tol)=>isFinite(v)&&Math.abs(v-t)<=tol*Math.abs(t);
 
+/* ---------- fælles: tjek hvert trin, så snart det er skrevet ind ---------- */
+const filledIn=(pre,s)=>$(pre+s.id+'m').value.trim()!==''&&(!s.ex||$(pre+s.id+'e').value.trim()!=='');
+const mantOf=v=>v/Math.pow(10,Math.floor(Math.log10(Math.abs(v))));
+/* o: {pre, steps, tgt, tol, tips, st (T.t1/T.t2), fbId, btn, done(), measTip()} */
+function stepCheck(o){const v={};let bad=-1,next=-1,nOk=0;
+  o.steps.forEach((s,i)=>{o.st.in[s.id+'m']=$(o.pre+s.id+'m').value;if(s.ex)o.st.in[s.id+'e']=$(o.pre+s.id+'e').value;
+    if(!filledIn(o.pre,s)){o.st.mk[s.id]=undefined;if(next<0)next=i;return;}
+    v[s.id]=readIn(o.pre,s);const ok=near(v[s.id],o.tgt[s.id],o.tol[s.id]||0.03);o.st.mk[s.id]=ok;if(ok)nOk++;else if(bad<0)bad=i;});
+  marks();
+  const all=nOk===o.steps.length;let msg='',good=false;
+  if(all){o.done();saveT();updStat();kick();return;}
+  if(bad>=0){const s=o.steps[bad],x=v[s.id],t=o.tgt[s.id];o.st.tries++;
+    msg='Trin '+(bad+1)+' er ikke rigtigt ✗ '+(isFinite(x)&&x>0&&near(mantOf(x),mantOf(t),0.03)?'Tallet er rigtigt, men tjek tierpotensen.':o.tips[s.id](x));
+    if(bad<o.steps.length-1)msg+=' Ret det, før du regner videre.';}
+  else if(next>=0){good=nOk>0;msg=(nOk?(next>0?'Trin '+next+' er rigtigt ✓ ':'')+'Fortsæt med trin '+(next+1)+'.':'Skriv dit resultat for trin 1. Det bliver tjekket, så snart du har skrevet tal og tierpotens.');
+    if(!o.btn&&!nOk){saveT();return;}}
+  const mt=o.measTip();if(mt)msg+=' '+mt;
+  fb(o.fbId,msg,good);saveT();updStat();kick();}
+/* Enter hopper til næste felt; når et felt forlades, tjekkes trinnet */
+function wireLive(box,fn){const ins=[...$(box).querySelectorAll('input,select')];
+  ins.forEach((el,i)=>{el.addEventListener('change',()=>fn(false));
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fn(false);const n=ins[i+1];if(n)n.focus();}});});}
+
 /* ---------- opgave 2: find afstanden i trin ---------- */
-function meas1(){const I=Iof(T.my.P1,S.r);T.t1.meas={r:S.r,I};$('meter1').innerHTML='Målt: '+sym('I')+' = '+sciH(I,2)+' '+WM2H;check1(true);}
-function check1(fromMeas){const m=T.my,t=tgt1(m),v={};STEPS_T1.forEach(s=>{T.t1.in[s.id+'m']=$('i1'+s.id+'m').value;if(s.ex)T.t1.in[s.id+'e']=$('i1'+s.id+'e').value;v[s.id]=readIn('i1',s);});
-  ['a','b','c','d'].forEach(k=>T.t1.mk[k]=near(v[k],t[k],0.03));
-  if(!T.t1.mk.d&&near(v.d,t.d,0.03))T.t1.mk.d=true;marks();if(!fromMeas)T.t1.tries++;
-  const mOk=T.t1.meas&&near(T.t1.meas.I,m.I1,0.04);const tips=[];
-  if(!T.t1.mk.a){if(near(v.a,m.I1,0.03))tips.push('Trin 1: Husk at gange intensiteten med 4π.');else if(near(v.a,PI*m.I1,0.03))tips.push('Trin 1: Det er 4π, ikke kun π.');else tips.push('Trin 1: Gang intensiteten med 4π (4π ≈ 12,6).');}
-  else if(!T.t1.mk.b){if(near(v.b,1/t.b,0.03))tips.push('Trin 2: Du har byttet om. Det er P divideret med resultatet fra trin 1.');else if(near(v.b,m.P1/m.I1,0.03))tips.push('Trin 2: Husk 4π i nævneren – brug resultatet fra trin 1.');else tips.push('Trin 2: Divider P med resultatet fra trin 1. Pas på tierpotenserne.');}
-  else if(!T.t1.mk.c){if(near(v.c,t.b,0.03))tips.push('Trin 3: Husk at tage kvadratroden.');else tips.push('Trin 3: Tag kvadratroden af resultatet fra trin 2.');}
-  else if(!T.t1.mk.d){if(near(v.d,t.c*LY,0.03))tips.push('Trin 4: Du har ganget med 9,46·10¹⁵ m. Gang i stedet med 1 ly, og divider med 9,46·10¹⁵ m.');else tips.push('Trin 4: Gang afstanden i meter med 1 ly, og divider med 9,46·10¹⁵ m.');}
-  if(T.t1.meas&&!mOk)tips.push('Tjek med modellen: Den målte intensitet er '+(T.t1.meas.I>m.I1?'for stor – flyt stjernen længere væk.':'for lille – flyt stjernen tættere på.'));
-  const all=T.t1.mk.a&&T.t1.mk.b&&T.t1.mk.c&&T.t1.mk.d;
-  if(all){fb('fb1','Rigtigt ✓ Stjernen er '+lyTxt(m.r1)+' væk. '+(mOk?'Din måling bekræfter det: I den afstand giver stjernen netop den intensitet, der blev målt.':'Tjek det gerne med modellen: Flyt stjernen dertil, og tryk på Mål intensiteten.'),true);if(!T.ok1){T.ok1=true;onSolved('t1');}}
-  else fb('fb1',tips.join(' '),false);saveT();updStat();kick();}
-$('bMeas1').addEventListener('click',meas1);$('bCheck1').addEventListener('click',()=>check1(false));
+function meas1(){const I=Iof(T.my.P1,S.r);T.t1.meas={r:S.r,I};$('meter1').innerHTML='Målt: '+sym('I')+' = '+sciH(I,2)+' '+WM2H;check1(false);}
+const TIPS1={
+  a:x=>near(x,T.my.I1,0.03)?'Husk at gange intensiteten med 4π.':near(x,PI*T.my.I1,0.03)?'Det er 4π, ikke kun π.':'Gang intensiteten med 4π (4π ≈ 12,6).',
+  b:x=>{const t=tgt1(T.my);return near(x,1/t.b,0.03)?'Du har byttet om. Det er P divideret med resultatet fra trin 1.':near(x,T.my.P1/T.my.I1,0.03)?'Husk 4π i nævneren – brug resultatet fra trin 1.':'Divider P med resultatet fra trin 1. Når man dividerer, trækker man eksponenterne fra hinanden.';},
+  c:x=>near(x,tgt1(T.my).b,0.03)?'Husk at tage kvadratroden.':'Tag kvadratroden af resultatet fra trin 2.',
+  d:x=>near(x,tgt1(T.my).c*LY,0.03)?'Du har ganget med 9,46·10¹⁵ m. Gang i stedet med 1 ly, og divider med 9,46·10¹⁵ m.':'Gang afstanden i meter med 1 ly, og divider med 9,46·10¹⁵ m.'};
+function check1(btn){const m=T.my,mOk=T.t1.meas&&near(T.t1.meas.I,m.I1,0.04);
+  stepCheck({pre:'i1',steps:STEPS_T1,tgt:tgt1(m),tol:{},tips:TIPS1,st:T.t1,fbId:'fb1',btn,
+    measTip:()=>T.t1.meas&&!mOk?'Tjek med modellen: Den målte intensitet er '+(T.t1.meas.I>m.I1?'for stor – flyt stjernen længere væk.':'for lille – flyt stjernen tættere på.'):'',
+    done:()=>{fb('fb1','Rigtigt ✓ Stjernen er '+lyTxt(m.r1)+' væk. '+(mOk?'Din måling bekræfter det: I den afstand giver stjernen netop den intensitet, der blev målt.':'Tjek det gerne med modellen: Flyt stjernen dertil, og tryk på Mål intensiteten.'),true);if(!T.ok1){T.ok1=true;onSolved('t1');}}});}
+$('bMeas1').addEventListener('click',meas1);$('bCheck1').addEventListener('click',()=>check1(true));wireLive('ig1',check1);
 
 /* ---------- opgave 3: find effekten i trin ---------- */
-function meas2(){const I=Iof(S.P,T.my.r2);T.t2.meas={P:S.P,I};$('meter2').innerHTML='Målt: '+sym('I')+' = '+sciH(I,2)+' '+WM2H;check2(true);}
-function check2(fromMeas){const m=T.my,t=tgt2(m),v={};STEPS_T2.forEach(s=>{T.t2.in[s.id+'m']=$('i2'+s.id+'m').value;if(s.ex)T.t2.in[s.id+'e']=$('i2'+s.id+'e').value;v[s.id]=readIn('i2',s);});
-  T.t2.mk={a:near(v.a,t.a,0.03),b:near(v.b,t.b,0.03),c:near(v.c,t.c,0.03),d:near(v.d,t.d,0.05)};marks();if(!fromMeas)T.t2.tries++;
-  const mOk=T.t2.meas&&near(T.t2.meas.I,m.I2,0.04);const tips=[];
-  if(!T.t2.mk.a){if(near(v.a,m.r2/LY,0.03))tips.push('Trin 1: Du har divideret med 9,46·10¹⁵ m. Gang i stedet med 9,46·10¹⁵ m, og divider med 1 ly.');else tips.push('Trin 1: Gang afstanden med 9,46·10¹⁵ m, og divider med 1 ly.');}
-  else if(!T.t2.mk.b){if(near(v.b,4*PI*t.a,0.03))tips.push('Trin 2: Husk at afstanden skal i anden.');else if(near(v.b,t.a*t.a,0.03))tips.push('Trin 2: Husk at gange med 4π.');else if(near(v.b,PI*t.a*t.a,0.03))tips.push('Trin 2: Kuglens areal er 4π·r², ikke π·r².');else if(near(v.b,4*PI*m.r2*m.r2,0.03))tips.push('Trin 2: Brug afstanden i meter fra trin 1.');else tips.push('Trin 2: Beregn 4π·r² med r i meter.');}
-  else if(!T.t2.mk.c){if(near(v.c,t.b/m.I2,0.03))tips.push('Trin 3: Du skal gange arealet med intensiteten, ikke dividere.');else tips.push('Trin 3: Gang arealet fra trin 2 med intensiteten.');}
-  else if(!T.t2.mk.d){if(near(v.d,1/t.d,0.05))tips.push('Trin 4: Du har byttet om. Divider stjernens effekt med Solens effekt.');else tips.push('Trin 4: Divider effekten med Solens effekt, 3,8·10²⁶ W.');}
-  if(T.t2.meas&&!mOk)tips.push('Tjek med modellen: Den målte intensitet er '+(T.t2.meas.I>m.I2?'for stor – skru ned for effekten.':'for lille – skru op for effekten.'));
-  const all=T.t2.mk.a&&T.t2.mk.b&&T.t2.mk.c&&T.t2.mk.d;
-  if(all){fb('fb2','Rigtigt ✓ Stjernen lyser med '+sciU(m.P2,1)+' W – det er cirka '+fmtSig(m.P2/PSUN,2)+' gange Solens effekt. '+(mOk?'Din måling bekræfter det.':'Tjek det gerne med modellen: Skru effekten dertil, og tryk på Mål intensiteten.'),true);if(!T.ok2){T.ok2=true;onSolved('t2');}}
-  else fb('fb2',tips.join(' '),false);saveT();updStat();kick();}
-$('bMeas2').addEventListener('click',meas2);$('bCheck2').addEventListener('click',()=>check2(false));
+function meas2(){const I=Iof(S.P,T.my.r2);T.t2.meas={P:S.P,I};$('meter2').innerHTML='Målt: '+sym('I')+' = '+sciH(I,2)+' '+WM2H;check2(false);}
+const TIPS2={
+  a:x=>near(x,T.my.r2/LY,0.03)?'Du har divideret med 9,46·10¹⁵ m. Gang i stedet med 9,46·10¹⁵ m, og divider med 1 ly.':'Gang afstanden med 9,46·10¹⁵ m, og divider med 1 ly.',
+  b:x=>{const t=tgt2(T.my);return near(x,4*PI*t.a,0.03)?'Husk at afstanden skal i anden.':near(x,t.a*t.a,0.03)?'Husk at gange med 4π.':near(x,PI*t.a*t.a,0.03)?'Kuglens areal er 4π·r², ikke π·r².':near(x,4*PI*T.my.r2*T.my.r2,0.03)?'Brug afstanden i meter fra trin 1.':'Beregn 4π·r² med r i meter. Når man sætter i anden, fordobles eksponenten.';},
+  c:x=>near(x,tgt2(T.my).b/T.my.I2,0.03)?'Du skal gange arealet med intensiteten, ikke dividere.':'Gang arealet fra trin 2 med intensiteten. Når man ganger, lægger man eksponenterne sammen.',
+  d:x=>near(x,1/tgt2(T.my).d,0.05)?'Du har byttet om. Divider stjernens effekt med Solens effekt.':'Divider effekten med Solens effekt, 3,8·10²⁶ W.'};
+function check2(btn){const m=T.my,mOk=T.t2.meas&&near(T.t2.meas.I,m.I2,0.04);
+  stepCheck({pre:'i2',steps:STEPS_T2,tgt:tgt2(m),tol:{d:0.05},tips:TIPS2,st:T.t2,fbId:'fb2',btn,
+    measTip:()=>T.t2.meas&&!mOk?'Tjek med modellen: Den målte intensitet er '+(T.t2.meas.I>m.I2?'for stor – skru ned for effekten.':'for lille – skru op for effekten.'):'',
+    done:()=>{fb('fb2','Rigtigt ✓ Stjernen lyser med '+sciU(m.P2,1)+' W – det er cirka '+fmtSig(m.P2/PSUN,2)+' gange Solens effekt. '+(mOk?'Din måling bekræfter det.':'Tjek det gerne med modellen: Skru effekten dertil, og tryk på Mål intensiteten.'),true);if(!T.ok2){T.ok2=true;onSolved('t2');}}});}
+$('bMeas2').addEventListener('click',meas2);$('bCheck2').addEventListener('click',()=>check2(true));wireLive('ig2',check2);
 
 /* ---------- opgave 4: mål og tegn grafen ---------- */
 $('bAdd3').addEventListener('click',()=>{if(S.mode!=='t3')setTab('t3');const r=+S.r.toFixed(2),I=Iof(T.my.P3,r);
@@ -1021,30 +1039,37 @@ function xFill(){const o=(T.x&&T.x.in)||{};XK.forEach(k=>{$('x_'+k+'m').value=o[
 function xMarks(){const m=(T.x&&T.x.mk)||{};mk('kXp1',m.p1);mk('kXp2',m.p2);mk('kXa',m.a);mk('kXP',m.P);}
 XK.forEach(k=>{$('x_'+k+'m').addEventListener('input',xSave);$('x_'+k+'e').addEventListener('input',xSave);});$('x_au').addEventListener('change',xSave);
 const mant=v=>v/Math.pow(10,Math.floor(Math.log10(Math.abs(v))));
-$('bCheckX').addEventListener('click',()=>{xSave();if(S.gm!=='inv'){S.gm='inv';kick();}
-  const G=linGeom('inv'),v=xRead(),tips=[];T.x.tries=(T.x.tries||0)+1;T.x.mk={};
-  [1,2].forEach(i=>{const xa=v['x'+i]/1e-34,ya=v['y'+i]/1e-9;let ok=isFinite(xa)&&isFinite(ya)&&xa>=0&&ya>=0&&xa<=G.X1*1.02&&ya<=G.Y1*1.02&&Math.abs(ya-G.a*xa)<=0.04*G.Y1+0.03*ya;
-    if(!ok&&!tips.length){if(!isFinite(xa)||!isFinite(ya))tips.push('Punkt '+i+': Skriv både x og y – med tierpotens.');
-      else if(xa>G.X1*3||(xa>0&&xa<G.X1/300))tips.push('Punkt '+i+': Husk tierpotensen ved x-aksen. Der står 10⁻³⁴, så x er et tal gange 10⁻³⁴.');
-      else if(ya>G.Y1*3||(ya>0&&ya<G.Y1/300))tips.push('Punkt '+i+': Husk tierpotensen ved y-aksen. Der står 10⁻⁹, så y er et tal gange 10⁻⁹.');
-      else tips.push('Punkt '+i+' ligger ikke på linjen. Følg de stiplede linjer ind til akserne, og aflæs igen.');}
+const xFilled=k=>$('x_'+k+'m').value.trim()!==''&&$('x_'+k+'e').value.trim()!=='';
+function checkX(btn){xSave();if(btn&&S.gm!=='inv'){S.gm='inv';kick();}
+  const G=linGeom('inv'),v=xRead(),tips=[];T.x.mk={};T.x.tries=T.x.tries||0;
+  const F={p1:xFilled('x1')&&xFilled('y1'),p2:xFilled('x2')&&xFilled('y2'),a:xFilled('a'),P:xFilled('P')};
+  [1,2].forEach(i=>{if(!F['p'+i])return;const xa=v['x'+i]/1e-34,ya=v['y'+i]/1e-9;const ok=isFinite(xa)&&isFinite(ya)&&xa>=0&&ya>=0&&xa<=G.X1*1.02&&ya<=G.Y1*1.02&&Math.abs(ya-G.a*xa)<=0.04*G.Y1+0.03*ya;
+    if(!ok&&!tips.length){if(xa>G.X1*3||(xa>0&&xa<G.X1/300))tips.push('Punkt '+i+' er ikke rigtigt ✗ Husk tierpotensen ved x-aksen. Der står 10⁻³⁴, så x er et tal gange 10⁻³⁴.');
+      else if(ya>G.Y1*3||(ya>0&&ya<G.Y1/300))tips.push('Punkt '+i+' er ikke rigtigt ✗ Husk tierpotensen ved y-aksen. Der står 10⁻⁹, så y er et tal gange 10⁻⁹.');
+      else tips.push('Punkt '+i+' ligger ikke på linjen ✗ Følg de stiplede linjer ind til akserne, og aflæs igen.');}
     T.x.mk['p'+i]=ok;});
   if(T.x.mk.p1&&T.x.mk.p2&&Math.abs(v.x2-v.x1)/1e-34<0.3*G.xm){T.x.mk.p2=false;tips.push('Vælg punkterne længere fra hinanden – så bliver aflæsningen mere præcis.');}
   const as=(v.y2-v.y1)/(v.x2-v.x1);
-  if(T.x.mk.p1&&T.x.mk.p2){const num=near(v.a,as,0.03);T.x.mk.a=num&&v.au==='W';
-    if(!num&&!tips.length){if(near(v.a,1/as,0.05))tips.push('Stigningstal: Du har byttet om. Det er y₂ − y₁ divideret med x₂ − x₁.');
-      else if(isFinite(v.a)&&v.a>0&&near(mant(v.a),mant(as),0.03))tips.push('Stigningstal: Tallet er rigtigt, men tjek tierpotensen. 10⁻⁹ / 10⁻³⁴ = 10⁻⁹⁻⁽⁻³⁴⁾ = 10²⁵ (se Hjælp).');
-      else tips.push('Stigningstal: Beregn (y₂ − y₁)/(x₂ − x₁) med dine to aflæsninger. Regn tal og tierpotenser hver for sig.');}
-    else if(num&&v.au!=='W'&&!tips.length)tips.push('Enheden: (W/m²) divideret med (1/m²) giver W/m² · m² = W.');}
-  else T.x.mk.a=undefined;
-  if(T.x.mk.a){const pOk=near(v.P,4*PI*v.a,0.03);T.x.mk.P=pOk&&near(v.P,T.my.P3,0.08);
-    if(!pOk&&!tips.length)tips.push(near(v.P,v.a,0.03)?'Effekt: Husk at gange med 4π.':isFinite(v.P)&&near(mant(v.P),mant(4*PI*v.a),0.03)?'Effekt: Tjek tierpotensen. Når man ganger med 4π ≈ 12,6, kan tierpotensen gå én op.':'Effekt: P = 4π·a. Brug dit stigningstal.');
-    else if(pOk&&!T.x.mk.P&&!tips.length)tips.push('Effekt: Udregningen passer med dit stigningstal, men ikke med stjernen. Aflæs punkterne mere præcist.');}
+  if(F.a){if(!(T.x.mk.p1&&T.x.mk.p2)){if(!tips.length)tips.push('Ret først dine aflæsninger – stigningstallet bygger på dem.');}
+    else{const num=near(v.a,as,0.03);T.x.mk.a=num&&v.au==='W';
+      if(!num&&!tips.length){if(near(v.a,1/as,0.05))tips.push('Stigningstallet er ikke rigtigt ✗ Du har byttet om. Det er y₂ − y₁ divideret med x₂ − x₁.');
+        else if(isFinite(v.a)&&v.a>0&&near(mantOf(v.a),mantOf(as),0.03))tips.push('Stigningstallet: Tallet er rigtigt, men tjek tierpotensen. 10⁻⁹ / 10⁻³⁴ = 10⁻⁹⁻⁽⁻³⁴⁾ = 10²⁵ (se Hjælp).');
+        else tips.push('Stigningstallet er ikke rigtigt ✗ Beregn (y₂ − y₁)/(x₂ − x₁) med dine to aflæsninger. Regn tal og tierpotenser hver for sig.');}
+      else if(num&&!v.au&&!tips.length)tips.push('Tallet for stigningstallet er rigtigt ✓ Vælg nu enheden.');
+      else if(num&&v.au!=='W'&&!tips.length)tips.push('Enheden er ikke rigtig ✗ (W/m²) divideret med (1/m²) giver W/m² · m² = W.');}}
+  if(F.P){if(!T.x.mk.a){if(!tips.length)tips.push('Ret først stigningstallet – effekten bygger på det.');}
+    else{const pOk=near(v.P,4*PI*v.a,0.03);T.x.mk.P=pOk&&near(v.P,T.my.P3,0.08);
+      if(!pOk&&!tips.length)tips.push('Effekten er ikke rigtig ✗ '+(near(v.P,v.a,0.03)?'Husk at gange med 4π.':isFinite(v.P)&&near(mantOf(v.P),mantOf(4*PI*v.a),0.03)?'Tjek tierpotensen. Når man ganger med 4π ≈ 12,6, kan tierpotensen gå én op.':'P = 4π·a. Brug dit stigningstal.'));
+      else if(pOk&&!T.x.mk.P&&!tips.length)tips.push('Udregningen passer med dit stigningstal, men ikke med stjernen. Aflæs punkterne mere præcist.');}}
   xMarks();
   const all=T.x.mk.p1&&T.x.mk.p2&&T.x.mk.a&&T.x.mk.P;
   if(all){T.x.res={a:v.a,P:v.P};if(!T.okX)celebrate('x');T.okX=true;fb('fbX','Rigtigt ✓ Stigningstallet er '+sciU(v.a,2)+' W, og effekten er P = 4π·a = '+sciU(v.P,2)+' W. Det passer med stjernen i opgave 4 ('+sciU(T.my.P3,1)+' W). Tag et billede til din portfolio.',true);}
-  else fb('fbX',tips[0]||'Ikke helt. Ret de rækker, der har et ✗.',false);
-  saveT();updStat();kick();});
+  else if(tips.length){if(tips[0].indexOf('✗')>=0)T.x.tries++;fb('fbX',tips[0],tips[0].indexOf('✓')>=0);}
+  else{const nOk=['p1','p2','a','P'].filter(k=>T.x.mk[k]).length;
+    const nxt=!F.p1?'Aflæs punkt 1 (både x og y med tierpotens).':!F.p2?'Aflæs punkt 2.':!F.a?'Beregn stigningstallet, og vælg enheden.':'Beregn effekten.';
+    if(nOk||btn)fb('fbX',(nOk?'Rigtigt indtil videre ✓ ':'')+nxt,nOk>0);}
+  saveT();updStat();kick();}
+$('bCheckX').addEventListener('click',()=>checkX(true));wireLive('xg',checkX);
 $('bPhotoX').addEventListener('click',()=>{xSave();const v=xRead(),o=(T.x&&T.x.in)||{},m=(T.x&&T.x.mk)||{};
   const val=k=>(o[k+'m']||'–')+(o[k+'m']?'·10'+supU(String(o[k+'e']||'').replace('−','-').trim()):'');const ck=b=>b===true?'  ✓':b===false?'  ✗':'';
   const img=renderTo(q=>drawLin(q,0,true),760,500);
