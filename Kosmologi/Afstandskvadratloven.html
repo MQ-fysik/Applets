@@ -292,6 +292,12 @@ html.wide .view{grid-template-columns:minmax(600px,1fr) 626px!important}
 @keyframes mqfall{to{top:105%;transform:translateX(40px) rotate(720deg)}}
 @media (prefers-reduced-motion:reduce){.cheer{transition:none}}
 .terms td .small{display:inline-block;line-height:1.2;color:var(--muted)}
+.cap-h .sym,.cap-h i,.cap-h sup{text-transform:none;letter-spacing:0;font-size:1.15em}
+.nudw{display:inline-flex;gap:3px;flex:none}
+.nud{border:1px solid var(--line);background:#fff;border-radius:7px;width:26px;height:26px;padding:0;font-size:16px;line-height:1;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-appearance:none;color:var(--fg);cursor:pointer}
+.nud:hover{background:var(--card)}
+.nud:active{background:var(--hl);border-color:var(--hlline)}
+.nud:disabled{opacity:.35;cursor:default}
 </style>
 </head>
 <body>
@@ -545,7 +551,7 @@ function MQFIT(w,sizeFn){
 </script>
 <script>
 window.__SRC='<!doctype html>\n'+document.documentElement.outerHTML;
-const VERSION='4.3',VDATE='02.12.2026';
+const VERSION='4.4',VDATE='02.12.2026';
 const $=id=>document.getElementById(id);
 $('ver').textContent='Version '+VERSION+' · '+VDATE;
 const PI=Math.PI,D2R=PI/180;
@@ -1251,6 +1257,26 @@ document.querySelectorAll('[data-wt]').forEach(b=>b.addEventListener('click',()=
 /* =====================================================================
    BEGREBER, ENHEDER OG VÆRDIER
    ===================================================================== */
+/* ---------- små knapper − + ved skyderne (fine trin, også til fx præcis 20,0 ly) ---------- */
+const stepR=r=>r<10-1e-9?0.01:r<100-1e-9?0.1:1;                 // samme opløsning som visningen af r
+const gridR=r=>{const st=stepR(r);return +(Math.round(r/st)*st).toFixed(2);};
+const stepPx=x=>Math.pow(10,Math.floor(Math.log10(x)+1e-9)-2);   // 3 betydende cifre i P/P_Sol
+const NUDGE={
+  sR:d=>{let r=gridR(S.r);const st=d<0?stepR(r-1e-6):stepR(r);r=clamp(+(r+d*st).toFixed(2),RMIN,RMAX);S.r=r;},
+  sP:d=>{let x=S.P/PSUN;const st=d<0?stepPx(x*(1-1e-6)):stepPx(x);x=Math.round(x/st)*st+d*st;x=clamp(+x.toPrecision(6),PMIN,PMAX);S.P=x*PSUN;},
+  sH:d=>{S.h=clamp(+(S.h+d*0.01).toFixed(2),0.3,1.4);},
+  sPl:d=>{S.Pl=clamp(+(S.Pl+d*0.05).toFixed(2),0.2,5);},
+  sK:d=>{S.k=clamp(+(S.k+d*0.01).toFixed(2),1,3.4);}};
+Object.keys(NUDGE).forEach(id=>{const rg=$(id);if(!rg)return;const row=rg.closest('.row');const w=document.createElement('span');w.className='nudw';
+  w.innerHTML='<button type="button" class="nud" data-d="-1" aria-label="Mindre" title="Mindre">−</button><button type="button" class="nud" data-d="1" aria-label="Større" title="Større">+</button>';
+  row.appendChild(w);let tm=null,iv=null;const stop=()=>{clearTimeout(tm);clearInterval(iv);tm=iv=null;};
+  const go=d=>{if(rg.disabled)return;userTouch();HL=[];if(id==='sR'||id==='sP')S.ex=null;NUDGE[id](d);kick();};
+  w.addEventListener('pointerdown',e=>{const b=e.target.closest('.nud');if(!b)return;e.preventDefault();const d=+b.dataset.d;go(d);stop();tm=setTimeout(()=>{iv=setInterval(()=>go(d),80);},420);});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>w.addEventListener(ev,stop));
+  w.addEventListener('click',e=>e.preventDefault());});
+/* =====================================================================
+   (fortsat)
+   ===================================================================== */
 const sliderOfR=r=>Math.round(Math.log(r/RMIN)/Math.log(RMAX/RMIN)*1000),rOfSlider=v=>RMIN*Math.pow(RMAX/RMIN,v/1000);
 const sliderOfP=P=>Math.round(Math.log(P/PSUN/PMIN)/Math.log(PMAX/PMIN)*1000),pOfSlider=v=>PSUN*PMIN*Math.pow(PMAX/PMIN,v/1000);
 const UNITS={P:'watt (W)<br><span class="small">1 W = 1 J/s – energi pr. tid</span>',A:'kvadratmeter (m<sup>2</sup>)',r:'meter (m)',I:'watt pr. kvadratmeter ('+WM2H+')'};
@@ -1283,8 +1309,8 @@ function syncUI(){
       setTerm('A',hR?Q:sciH(A,2)+' m<sup>2</sup>');
       setTerm('r',hR?Q:(S.ex==='sco'?sigH(S.r*LY,2):sciH(S.r*LY,2))+' m <span class="small">= '+(S.ex==='sco'?fmtSig(S.r,2)+' ly':lyTxt(S.r))+'</span>');
       setTerm('I',hide?'<span class="q">mål selv</span>':sciH(I,2)+' '+WM2H);
-      $('sR').value=sliderOfR(S.r);$('vR').textContent=lyTxt(S.r);$('sP').value=sliderOfP(S.P);$('vP').innerHTML=fmtSig(S.P/PSUN,S.P/PSUN<10?2:3)+' × Solen';
-      $('sR').disabled=lockR;$('sP').disabled=lockP;$('chipsStar').hidden=mode!=='model';$('chips3').hidden=mode!=='t3';
+      $('sR').value=sliderOfR(S.r);$('vR').textContent=lyTxt(S.r);$('sP').value=sliderOfP(S.P);$('vP').innerHTML=fmtSig(S.P/PSUN,3)+' × Solen';
+      $('sR').disabled=lockR;$('sP').disabled=lockP;document.querySelectorAll('.nudw').forEach(w=>{const rg=w.parentNode.querySelector('input[type=range]');w.querySelectorAll('.nud').forEach(b=>b.disabled=!!(rg&&rg.disabled));});$('chipsStar').hidden=mode!=='model';$('chips3').hidden=mode!=='t3';
       $('figNote').textContent='Som figur 23: Stjernen i centrum af en kugle med radius r. Alt lyset fordeles på kuglens overflade. Kuglen er ikke målfast.';}
     const lk=S.mode==='t1'?'Effekten er låst i opgave 2 – flyt stjernen.':S.mode==='t2'?'Afstanden er låst i opgave 3 – skru på effekten.':S.mode==='t3'?'Effekten er låst i opgave 4.':'';$('ctlLock').hidden=!lk;$('ctlLock').textContent=lk;}
   else if(sub2==='a'){document.querySelectorAll('[data-gm]').forEach(b=>b.classList.toggle('on',b.dataset.gm===S.gm));}
@@ -1317,7 +1343,7 @@ function userTouch(){tw=null;anim=null;narPause();}
    DEL 1: FORTÆLLING (speak)
    Hver linje er ét afsnit i speaken. »say« er det, Jeppe siger; »show« er skærmteksten.
    ===================================================================== */
-const ST1=['Effekt','Intensitet','Større areal','Lyset spredes (figur 22)','Kuglen (figur 23)','Afstandskvadratloven','En model med antagelser','Kend effekten – find afstanden','Afstanden: isolér r','Afstanden: indsæt og regn','Kend afstanden – find effekten','Effekten: isolér P og indsæt','Grafen','Opgave 1 · Begreber og enheder','Opgave 2 · Find afstanden','Opgave 3 · Find effekten','Opgave 4 · Mål og tegn grafen','Aflever'];
+const ST1=['Effekt','Intensitet','Større areal','Lyset spredes (figur 22)','Kuglen (figur 23)','Afstandskvadratloven','En model med antagelser','Kend effekten – find afstanden','Afstanden: isolér *r*','Afstanden: indsæt og regn','Kend afstanden – find effekten','Effekten: isolér *P* og indsæt','Grafen','Opgave 1 · Begreber og enheder','Opgave 2 · Find afstanden','Opgave 3 · Find effekten','Opgave 4 · Mål og tegn grafen','Aflever'];
 const SEG=[
  /* 0 Effekt */
  {s:0,show:'Vi starter med de begreber, der indgår i afstandskvadratloven. Det første er effekten *P*. Den fortæller, hvor kraftigt noget lyser.',say:'Vi starter med de begreber, der indgår i afstandskvadratloven. Det første er effekten, P. Den fortæller, hvor kraftigt noget lyser.',a:{view:'lamp',mode:'model',tab:null,h:0.5,Pl:1.2,wt:'steps',cs:0,f:['secTerms'],hl:['tP']}},
@@ -1419,7 +1445,7 @@ function replayTo(i){S.mode='model';S.view='lamp';S.h=0.5;S.Pl=1.2;S.k=1;S.r=R18
 function focusEls(ids){document.querySelectorAll('.card').forEach(c=>{if(c.classList.contains('narr'))return;c.classList.toggle('focus',ids.indexOf(c.id)>=0);});}
 const SUPR={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'−'};
 function showTxt(s){return s.replace(/\*([^*]+)\*/g,'<span class="sym">$1</span>').replace(/r²/g,'<span class="sym">r</span><sup>2</sup>').replace(/([0-9m])([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(m0,a,b)=>a+'<sup>'+b.split('').map(c=>SUPR[c]).join('')+'</sup>');}
-function capRender(){const i=N.i<0?0:N.i,s=SEG[i].s,first=STEP1[s];$('caph1').textContent='Trin '+(s+1)+' af '+ST1.length+' · '+ST1[s];
+function capRender(){const i=N.i<0?0:N.i,s=SEG[i].s,first=STEP1[s];$('caph1').innerHTML='Trin '+(s+1)+' af '+ST1.length+' · '+ST1[s].replace(/\*([^*]+)\*/g,'<span class="sym">$1</span>');
   const parts=[];for(let k=first;k<SEG.length&&SEG[k].s===s;k++){const cls=!N.playing?'clk':(k<i?'past':k===i?'cur':'fut');parts.push('<span class="'+cls+'" data-seg="'+k+'">'+showTxt(SEG[k].show)+'</span>');}
   $('capt1').innerHTML=parts.join(' ');$('nPrev1').disabled=s===0;$('nNext1').textContent=s===ST1.length-1?'Forfra ↺':'Næste ▶';}
 $('capt1').addEventListener('click',e=>{const t=e.target.closest('[data-seg]');if(!t||N.playing)return;const k=+t.dataset.seg;applyAct(SEG[k].a,false);
@@ -1450,7 +1476,15 @@ function playBtn(){$('nPlay').textContent=N.playing?(N.hold?'⏳ Venter på dig'
   $('nSnd').textContent=soundOn?'🔊':'🔇';
   $('vnote').textContent=N.hold?'Oplæsningen fortsætter, når du har løst opgaven.':(!soundOn?'Lyden er slået fra – teksten kører uden lyd.':hasAudio()?'Stemme: Jeppe':(ttsV?'Midlertidig computerstemme – Jeppes oplæsning kommer senere.':'Ingen dansk stemme fundet: teksten kører uden lyd.'));}
 const CHEER={tb:'Hurra! Alle begreber og enheder er rigtige.',t1:'Flot! Du har fundet afstanden.',t2:'Flot! Du har fundet effekten.',t3:'Flot! Grafen og svaret er rigtige.',x:'Hurra! Stigningstal og effekt er rigtige.',pf:'Hurra! Opgaven er løst – tag et billede.'};
-function celebrate(w){const msg=CHEER[w]||'Hurra!';let el=$('cheer');if(!el){el=document.createElement('div');el.id='cheer';el.className='cheer';el.setAttribute('role','status');document.body.appendChild(el);}
+let ACX=null;
+function cheerSound(){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!ACX)ACX=new AC();const c=ACX;if(c.state==='suspended'&&c.resume)c.resume();
+  const t0=c.currentTime+0.02,out=c.createGain();out.gain.value=0.22;out.connect(c.destination);
+  const note=(f,t,d,type,v)=>{const o=c.createOscillator(),g=c.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v||0.9,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+0.05);};
+  [523.25,659.25,783.99].forEach((f,i)=>note(f,t0+i*0.11,0.22));            // C – E – G
+  note(1046.5,t0+0.33,0.55);note(1318.5,t0+0.33,0.55,'sine',0.35);           // høj C med lidt glans
+  [2093,2637,3136].forEach((f,i)=>note(f,t0+0.62+i*0.06,0.18,'sine',0.18));  // små stjerner
+}catch(e){}}
+function celebrate(w){cheerSound();const msg=CHEER[w]||'Hurra!';let el=$('cheer');if(!el){el=document.createElement('div');el.id='cheer';el.className='cheer';el.setAttribute('role','status');document.body.appendChild(el);}
   el.textContent='🎉 '+msg;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>el.classList.remove('on'),3800);
   let rm=false;try{rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}if(rm)return;
   const box=document.createElement('div');box.className='confetti';const cols=['#e0952a','#1f9d55','#1e6fd9','#5b4b8a','#d9a400','#c0392b'];
@@ -1506,8 +1540,8 @@ $('sH').addEventListener('input',e=>{userTouch();HL=[];S.h=+e.target.value;kick(
 $('sPl').addEventListener('input',e=>{userTouch();HL=[];S.Pl=+e.target.value;kick();});
 $('sK').addEventListener('input',e=>{userTouch();HL=[];S.k=+e.target.value;kick();});
 document.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{userTouch();HL=[];tweenTo('k',+b.dataset.k,600);kick();}));
-$('sR').addEventListener('input',e=>{userTouch();HL=[];S.ex=null;S.r=rOfSlider(+e.target.value);kick();});
-$('sP').addEventListener('input',e=>{userTouch();HL=[];S.ex=null;S.P=pOfSlider(+e.target.value);kick();});
+$('sR').addEventListener('input',e=>{userTouch();HL=[];S.ex=null;S.r=gridR(rOfSlider(+e.target.value));kick();});
+$('sP').addEventListener('input',e=>{userTouch();HL=[];S.ex=null;S.P=rnd(pOfSlider(+e.target.value)/PSUN,3)*PSUN;kick();});
 document.querySelectorAll('[data-star]').forEach(b=>b.addEventListener('click',()=>{userTouch();HL=[];const sco=b.dataset.star==='sco';
   S.ex=b.dataset.star;S.cm=sco?'r':'P';S.cs=99;S.hideR=S.hideP=false;tweenTo('P',sco?PSUN:PALT,500);setTimeout(()=>{tweenR(sco?R18:RALT,700);S.ex=b.dataset.star;},20);kick();}));
 document.querySelectorAll('[data-rx]').forEach(b=>b.addEventListener('click',()=>{userTouch();HL=['double'];S.ex=null;tweenR(Math.min(RMAX,S.r*2),700);kick();}));
