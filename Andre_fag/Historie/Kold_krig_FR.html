@@ -173,7 +173,7 @@ ol.qs li{margin:3px 0}
 <body>
 <div class="wrap" id="wrap">
   <div class="hd">
-    <div><h1>La guerre froide 1945–1991</h1><p class="lead">Histoire A · lycée danois (stx) · séquence sur les sources, les preuves et les explications</p></div>
+    <div><h1>La guerre froide 1945–1991</h1><p class="lead">Histoire · séquence sur les sources, les preuves et les explications</p></div>
     <div class="sp"></div>
     <span class="grp" id="grpLbl"></span>
     <button id="btnFs" type="button">Plein écran</button>
@@ -281,9 +281,9 @@ const H4=[
 const D5=[
  {id:'d4',t:'Le gouvernement déclare : pas d’armes nucléaires sur le sol danois en temps de paix',yr:'1957'},
  {id:'d1',t:'La crise de Pâques : la crainte d’un coup d’État communiste pousse le gouvernement à mettre la défense en état d’alerte',yr:'1948'},
- {id:'d6',t:'La « politique des notes de bas de page » : une majorité alternative au Folketing (le parlement) oblige le gouvernement à émettre des réserves à l’OTAN',yr:'1982–88'},
+ {id:'d6',t:'La « politique des notes de bas de page » : une majorité alternative au Parlement danois oblige le gouvernement à émettre des réserves à l’OTAN',yr:'1982–88'},
  {id:'d3',t:'Le Danemark signe le traité de l’Atlantique Nord et devient membre de l’OTAN',yr:'avril 1949'},
- {id:'d5',t:'La brochure « Hvis krigen kommer » (Si la guerre éclate) est distribuée dans tous les foyers',yr:'1962'},
+ {id:'d5',t:'La brochure « Si la guerre éclate » est distribuée dans tous les foyers',yr:'1962'},
  {id:'d2',t:'Échec des négociations sur une alliance de défense scandinave',yr:'janv. 1949'}
 ];
 const D5OK=['d1','d2','d3','d4','d5','d6'];
@@ -318,7 +318,7 @@ const C6C=[
  {id:'q3',t:'Comment Jdanov présente-t-il les États-Unis dans son discours de 1947 – et pourquoi ?',c:'a'},
  {id:'q2',t:'Comment s’est déroulée la crise de Cuba en octobre 1962 ?',c:'r'},
  {id:'q6',t:'Peut-on parler aujourd’hui d’une nouvelle guerre froide entre la Russie et l’Occident ?',c:'d'},
- {id:'q4',t:'Comment, avec « Hvis krigen kommer », les autorités ont-elles essayé de préparer les Danois à une guerre nucléaire ?',c:'a'}
+ {id:'q4',t:'Comment, avec la brochure « Si la guerre éclate », les autorités ont-elles essayé de préparer les Danois à une guerre nucléaire ?',c:'a'}
 ];
 const B6C=[{id:'r',t:'Descriptive'},{id:'a',t:'Analytique'},{id:'d',t:'De discussion'}];
 
@@ -484,15 +484,15 @@ function o5Work(box,pid){
   D5.forEach(d=>{const k=S.o5.ord.indexOf(d.id);const it=el('div','oitem'+(k>=0?' on':'')+(lock?' good':''),'<span class="num">'+(k>=0?k+1:'')+'</span><span>'+esc(d.t)+'</span>'+(lock?'<span class="yr">'+d.yr+'</span>':''));
    it.onclick=()=>{if(lock)return;const j=S.o5.ord.indexOf(d.id);if(j>=0)S.o5.ord.splice(j);else S.o5.ord.push(d.id);save();o5Work(box,pid);renderSide('o5');};o.appendChild(it);});
   box.appendChild(o);if(!lock)box.appendChild(el('p','muted small','Cliquez sur une carte numérotée pour la retirer, ainsi que toutes celles qui suivent.'));fitLater();return;}
- if(pid==='b'){box.innerHTML='<div class="wh"><h2>Analyse de source : « Hvis krigen kommer » (Si la guerre éclate, 1962)</h2></div>';
-  const p=el('div','pam');p.innerHTML='<div class="pamc"><b>HVIS<br>KRIGEN<br>KOMMER</b><span style="font-size:11px;margin-top:6px">1962</span></div><div class="small"><b>À propos de la source :</b> la brochure a été publiée par le cabinet du Premier ministre et rédigée par la direction de la protection civile. Elle a été distribuée dans tous les foyers danois en janvier 1962 et comptait 32 pages. Elle donnait des conseils sur les abris, les réserves de secours et la conduite à tenir en cas d’alerte aérienne et d’attaque nucléaire.<br><br>La brochure a été critiquée dans la presse et au Folketing (le parlement) – notamment lors d’une interpellation d’Aksel Larsen, du Parti populaire socialiste (SF).</div>';box.appendChild(p);
+ if(pid==='b'){box.innerHTML='<div class="wh"><h2>Analyse de source : « Si la guerre éclate » (1962)</h2></div>';
+  const p=el('div','pam');p.innerHTML='<div class="pamc"><b>SI LA<br>GUERRE<br>ÉCLATE</b><span style="font-size:11px;margin-top:6px">1962</span></div><div class="small"><b>À propos de la source :</b> cette brochure danoise a été publiée par le cabinet du Premier ministre et rédigée par la direction de la protection civile. Elle a été distribuée dans tous les foyers danois en janvier 1962 et comptait 32 pages. Elle donnait des conseils sur les abris, les réserves de secours et la conduite à tenir en cas d’alerte aérienne et d’attaque nucléaire.<br><br>La brochure a été critiquée dans la presse et au Parlement danois – notamment lors d’une interpellation d’Aksel Larsen, du Parti populaire socialiste (SF).</div>';box.appendChild(p);
   box.appendChild(el('div','ph','La brochure peut servir de source pour …'));
   KB5.forEach(k=>{const r=el('div','srow');r.appendChild(el('span','',esc(k.t)));const t=tgl2(S.o5.kb,k.id,'oui','non',()=>renderSide('o5'));t.id='tg_'+k.id;r.appendChild(t);box.appendChild(r);});fitLater();return;}
  box.innerHTML='<div class="wh"><h2>Allié loyal ou allié réservé ?</h2><span class="muted small">Marquez 2 preuves et 1 contre-argument</span></div>';
  const g=el('div','facts');F5.forEach(f=>{const tg=S.o5.tag[f.id];const c=el('div','fact'+(tg?' '+tg:''));c.innerHTML=(tg?'<span class="tag '+tg+'">'+(tg==='bel'?'Preuve':'Contre-argument')+'</span>':'')+'<span>'+esc(f.t)+'</span>';
   const r=el('div','row');['bel','mod'].forEach(v=>{const b=btn(v==='bel'?'Preuve':'Contre-argument','chip'+(tg===v?' sel':''),()=>{if(S.o5.tag[f.id]===v)delete S.o5.tag[f.id];else S.o5.tag[f.id]=v;save();o5Work(box,pid);renderSide('o5');});b.style.fontSize='13px';b.style.padding='3px 10px';r.appendChild(b);});
   c.appendChild(r);g.appendChild(c);});box.appendChild(g);
- box.appendChild(el('p','muted small','Sources des cartes de faits : Lex.dk (politique de défense) et le rapport officiel « Danmark under den kolde krig » (DIIS, 2005).'));fitLater();}
+ box.appendChild(el('p','muted small','Sources des cartes de faits : l’encyclopédie danoise Lex.dk (politique de défense) et le rapport officiel « Le Danemark pendant la guerre froide » (Institut danois d’études internationales, DIIS, 2005).'));fitLater();}
 
 /* ================= EXERCICE 6 ================= */
 function o6Work(box,pid){
@@ -503,7 +503,7 @@ function o6Work(box,pid){
   sorter(box,C6C,B6C,S.o6.binC,{locked:()=>isDone('o6','c'),onChange:()=>renderSide('o6')});return;}
  box.innerHTML='<div class="wh"><h2>Vos propres problématiques</h2></div>';
  box.appendChild(el('div','guide','<b>Descriptive</b> Qu’est-ce que … ? Comment s’est déroulé … ? Exposez …<br><b>Analytique</b> Comment … présente-t-il … ? Pourquoi … ? Analysez …<br><b>De discussion</b> Dans quelle mesure … ? Discutez … Évaluez …'));
- box.appendChild(el('p','','De bonnes problématiques sont liées entre elles : la descriptive donne une vue d’ensemble, l’analytique approfondit les sources, et celle de discussion met en balance les points de vue. Le programme exige que vous sachiez <b>relier les problématiques à votre propre époque</b> – par exemple le débat sur une « nouvelle guerre froide » après l’invasion de l’Ukraine par la Russie en 2022.'));
+ box.appendChild(el('p','','De bonnes problématiques sont liées entre elles : la descriptive donne une vue d’ensemble, l’analytique approfondit les sources, et celle de discussion met en balance les points de vue. Un bon travail d’historien consiste aussi à <b>relier les problématiques à votre propre époque</b> – par exemple le débat sur une « nouvelle guerre froide » après l’invasion de l’Ukraine par la Russie en 2022.'));
  box.appendChild(el('div','guide small','<b>Exemple de chaîne</b><br>1. En quoi consistait la doctrine Truman ?<br>2. Comment Truman et Jdanov se présentent-ils l’un l’autre en 1947 – et pourquoi ?<br>3. Dans quelle mesure la rhétorique de 1947 ressemble-t-elle à la manière dont la Russie et l’Occident parlent l’un de l’autre aujourd’hui ?'));}
 
 /* ================= DÉFINITION DES EXERCICES ================= */
@@ -539,7 +539,7 @@ const OPG={
     box.appendChild(btn('Vérifier les réponses','pri',()=>{const a=S.o2.mc.d===1,b2=S.o2.mc.e===0;markMC(d1,S.o2.mc.d,a);markMC(d2,S.o2.mc.e,b2);
      if(a&&b2)markDone('o2','c','Correct ✓ Le discours de Truman ne montre pas bien les plans de l’URSS – mais il est excellent pour montrer la vision que les États-Unis avaient d’eux-mêmes et leur politique.');else fb('Pas tout à fait. Un discours du président des États-Unis montre surtout quelque chose sur … l’auteur lui-même.','bad');}));}},
   {id:'d',l:'Comparer les visions du monde',ui:box=>{box.appendChild(el('p','','Qu’est-ce qui est <b>semblable</b> et qu’est-ce qui est <b>différent</b> dans la vision du monde des deux sources ? Écrivez 2 à 4 phrases, et renvoyez à au moins une phrase de chaque source, par ex. (A2) et (B2). Cliquez sur une phrase pour l’insérer.'));
-    const t=txtBlock(box,S.o2,'txt','Les deux sources … Mais alors que Truman …, Jdanov estime … (A2) (B2)',5,()=>pulseIf(b,o2TxtOk()));t.id='o2txt';const b=btn('Enregistrer la comparaison','pri',()=>{if(!o2TxtOk()){fb((S.o2.txt||'').trim().length<80?'Écrivez un peu plus (au moins env. 80 caractères).':'Pensez à renvoyer aux deux sources – par ex. (A2) et (B1).','bad');return;}markDone('o2','d','Bravo ✓ Vous utilisez les sources comme preuves. C’est exactement ce qui est demandé à l’examen.');});pulseIf(b,o2TxtOk());box.appendChild(b);}}
+    const t=txtBlock(box,S.o2,'txt','Les deux sources … Mais alors que Truman …, Jdanov estime … (A2) (B2)',5,()=>pulseIf(b,o2TxtOk()));t.id='o2txt';const b=btn('Enregistrer la comparaison','pri',()=>{if(!o2TxtOk()){fb((S.o2.txt||'').trim().length<80?'Écrivez un peu plus (au moins env. 80 caractères).':'Pensez à renvoyer aux deux sources – par ex. (A2) et (B1).','bad');return;}markDone('o2','d','Bravo ✓ Vous utilisez les sources comme preuves. C’est exactement ce qu’on attend d’un travail d’historien.');});pulseIf(b,o2TxtOk());box.appendChild(b);}}
  ]},
  o3:{n:'3',t:'Les causes',intro:'Pourquoi la guerre froide a-t-elle commencé ? Triez les explications, distinguez acteur et structure, et construisez une explication multifactorielle.',work:o3Work,parts:[
   {id:'a',l:'Trier les causes en trois types',ui:box=>{const n=C3.filter(c=>S.o3.bin[c.id]).length;box.appendChild(el('p','','Cliquez sur une carte, puis sur le panier auquel elle appartient. Cliquez sur une carte placée pour la déplacer de nouveau.'));box.appendChild(el('p','prog','Placées : <b>'+n+'/9</b>'));
@@ -566,13 +566,13 @@ const OPG={
     const t=txtBlock(box,S.o4,'txt','L’historien … s’accorde le mieux, parce que … (B5)',4,()=>pulseIf(b,o4TxtOk()));const b=btn('Enregistrer','pri',()=>{if(!o4TxtOk()){fb((S.o4.txt||'').trim().length<60?'Écrivez un peu plus (au moins env. 60 caractères).':'Pensez à renvoyer à une phrase d’une source, par ex. (A5).','bad');return;}markDone('o4','c','Bravo ✓ Vous reliez historiographie et sources. Remarque : deux discours ne suffisent pas à trancher la question de la responsabilité – il faut beaucoup de sources.');});pulseIf(b,o4TxtOk());box.appendChild(b);}}
  ]},
  o5:{n:'5',t:'Le Danemark',intro:'Comment la guerre froide a-t-elle marqué le Danemark ? Chronologie, analyse de source et conclusion argumentée avec preuves et contre-argument.',work:o5Work,parts:[
-  {id:'a',l:'La frise danoise',ui:box=>{box.appendChild(el('p','','Cliquez sur les six événements dans l’ordre où ils se sont produits. Utilisez le manuel ou danmarkshistorien.dk.'));box.appendChild(el('p','prog','Choisis : <b>'+S.o5.ord.length+'/6</b>'));
+  {id:'a',l:'La frise danoise',ui:box=>{box.appendChild(el('p','','Cliquez sur les six événements dans l’ordre où ils se sont produits. Les indices vous aident si l’ordre n’est pas juste.'));box.appendChild(el('p','prog','Choisis : <b>'+S.o5.ord.length+'/6</b>'));
     const r=el('div','row');const b=btn('Vérifier l’ordre','pri',()=>{const ok=D5OK.every((id,i)=>S.o5.ord[i]===id);if(ok){markDone('o5','a','Correct ✓ Remarque : le Danemark a d’abord tenté une solution scandinave, avant de choisir l’OTAN en 1949.');return;}
-     let k=0;while(S.o5.ord[k]===D5OK[k])k++;fb('Pas tout à fait – les '+k+' premiers sont justes. Conseil : la crise de Pâques a précédé l’OTAN, et « Hvis krigen kommer » est parue la même année que la crise de Cuba.','bad');});b.disabled=S.o5.ord.length<6;pulseIf(b,S.o5.ord.length===6);r.appendChild(b);
+     let k=0;while(S.o5.ord[k]===D5OK[k])k++;fb('Pas tout à fait – les '+k+' premiers sont justes. Conseil : la crise de Pâques a précédé l’OTAN, et « Si la guerre éclate » est parue la même année que la crise de Cuba.','bad');});b.disabled=S.o5.ord.length<6;pulseIf(b,S.o5.ord.length===6);r.appendChild(b);
     r.appendChild(btn('Réinitialiser','',()=>{S.o5.ord=[];save();render();}));box.appendChild(r);}},
   {id:'b',l:'Analyse de la brochure',ui:box=>{box.appendChild(el('p','','Pensez à l’<b>approche fonctionnelle des sources</b> : sur quoi la brochure peut-elle renseigner – et sur quoi ne le peut-elle pas ? Choisissez pour chaque affirmation.'));const n=KB5.filter(k=>S.o5.kb[k.id]).length;
     const b=btn('Vérifier','pri',()=>{let ok=true;KB5.forEach(k=>{const v=S.o5.kb[k.id],g=(v==='oui')===(k.a===1);if(!g)ok=false;const t=$('tg_'+k.id);if(t)t.querySelectorAll('button').forEach(x=>{x.classList.remove('good','bad');if(x.textContent===v)x.classList.add(g?'good':'bad');});});
-     if(ok)markDone('o5','b','Correct ✓ La brochure est un vestige de la pensée de l’État. Pour savoir ce que ressentaient les Danois, il faut utiliser par ex. le débat dans la presse, les débats au Folketing et les sondages.');else fb('Pas tout à fait. La brochure a été rédigée par l’État. Que peut-elle montrer sur son auteur – et que ne peut-elle pas prouver sur la réalité ou sur ses destinataires ?','bad');});b.disabled=n<4;pulseIf(b,n===4);box.appendChild(b);}},
+     if(ok)markDone('o5','b','Correct ✓ La brochure est un vestige de la pensée de l’État. Pour savoir ce que ressentaient les Danois, il faut utiliser par ex. le débat dans la presse, les débats au Parlement et les sondages.');else fb('Pas tout à fait. La brochure a été rédigée par l’État. Que peut-elle montrer sur son auteur – et que ne peut-elle pas prouver sur la réalité ou sur ses destinataires ?','bad');});b.disabled=n<4;pulseIf(b,n===4);box.appendChild(b);}},
   {id:'c',l:'Loyal ou réservé ?',ui:box=>{box.appendChild(el('p','','Le Danemark était-il un allié <b>loyal</b> ou un allié <b>réservé</b> au sein de l’OTAN ? 1) Choisissez votre position. 2) Marquez 2 cartes de faits comme <b>preuves</b> et 1 comme <b>contre-argument</b>. 3) Rédigez une conclusion.'));
     const ch=el('div','chips');['loyal','forb'].forEach(v=>ch.appendChild(btn(v==='loyal'?'Allié loyal':'Allié réservé','chip'+(S.o5.side===v?' sel':''),()=>{S.o5.side=v;save();renderSide('o5');})));box.appendChild(ch);
     const t=txtBlock(box,S.o5,'txt','Le Danemark était surtout … parce que … Certes … mais …',4,()=>pulseIf(b,o5Ok()===''));
@@ -583,7 +583,7 @@ const OPG={
     const b=btn('Vérifier le tri','pri',()=>{const wr=C6A.filter(c=>S.o6.binA[c.id]!==c.c);if(!wr.length){markDone('o6','a','Correct ✓');return;}wr.forEach(c=>delete S.o6.binA[c.id]);save();render();fb(wr.length+' carte(s) mal placée(s) ont été remises en place.','bad');});b.disabled=n<6;pulseIf(b,n===6);box.appendChild(b);}},
   {id:'b',l:'Explication multifactorielle',ui:box=>{const d=mcBlock(box,S.o6.mc,'a','Que conclut généralement la recherche sur les raisons de la fin de la guerre froide ?',['C’est uniquement le réarmement de Reagan qui a brisé l’URSS','C’est uniquement dû aux réformes de Gorbatchev','Aucun facteur ne suffit seul : la pression extérieure, les réformes d’en haut et les mouvements d’en bas ont agi ensemble']);
     box.appendChild(btn('Vérifier la réponse','pri',()=>{const ok=S.o6.mc.a===2;markMC(d,S.o6.mc.a,ok);if(ok)markDone('o6','b','Correct ✓ Les traditionalistes insistent souvent sur la pression de Reagan, d’autres sur Gorbatchev et les mouvements venus d’en bas. Aucun facteur n’agit seul.');else fb('Pas tout à fait. Regardez votre tri : il y a de bons arguments dans les deux paniers.','bad');}));}},
-  {id:'c',l:'Trois types de problématiques',ui:box=>{const n=C6C.filter(c=>S.o6.binC[c.id]).length;box.appendChild(el('p','','À l’examen, vous devez formuler 2 ou 3 problématiques. Triez les questions selon les trois types.'));box.appendChild(el('p','prog','Placées : <b>'+n+'/6</b>'));
+  {id:'c',l:'Trois types de problématiques',ui:box=>{const n=C6C.filter(c=>S.o6.binC[c.id]).length;box.appendChild(el('p','','Dans un travail d’histoire, on formule souvent 2 ou 3 problématiques. Triez les questions selon les trois types.'));box.appendChild(el('p','prog','Placées : <b>'+n+'/6</b>'));
     const b=btn('Vérifier le tri','pri',()=>{const wr=C6C.filter(c=>S.o6.binC[c.id]!==c.c);if(!wr.length){markDone('o6','c','Correct ✓');return;}wr.forEach(c=>delete S.o6.binC[c.id]);save();render();fb(wr.length+' question(s) mal placée(s) ont été remises en place. Conseil : « Comment … et pourquoi » est analytique ; « Dans quelle mesure » relève de la discussion.','bad');});b.disabled=n<6;pulseIf(b,n===6);box.appendChild(b);}},
   {id:'d',l:'Vos propres problématiques',ui:box=>{box.appendChild(el('p','','Écrivez trois problématiques liées entre elles sur la guerre froide. Celle de discussion doit se rapporter à votre <b>propre époque</b>.'));
     ['Descriptive','Analytique','De discussion'].forEach((l,i)=>{const lb=el('div','small','<b>'+l+'</b>');box.appendChild(lb);const t=el('input');t.type='text';t.value=S.o6.own[i]||'';t.placeholder=['Qu’est-ce que … ?','Comment / pourquoi … ?','Dans quelle mesure … ?'][i];t.oninput=()=>{S.o6.own[i]=t.value;save();pulseIf(b,o6Ok()==='');};t.style.marginBottom='6px';box.appendChild(t);});
@@ -633,14 +633,14 @@ function render(){const v=view();if(tour&&v!==tour.o)stopTour();renderSteps();
  $('grpLbl').textContent='';
  if(v==='login')renderLogin();else if(v==='info')renderInfo();else if(v==='res')renderRes();
  else{OPG[v].work(work,curPart(v));renderSide(v);fbx.innerHTML=(lastFb&&lastFb.v===v)?lastFb.h:'<div class="fbm info">Les conseils et les retours s’affichent ici quand vous appuyez sur un bouton Vérifier.</div>';if(tour)renderTour();else if(S&&S.audio&&!S.heard[v])startTour();}
- $('footL').textContent=v==='o1'?'La courbe de tension est votre interprétation – pas une mesure. La frise n’est pas à l’échelle en hauteur.':(v==='o2'||v==='o4')?'Les extraits de sources et les interprétations sont traduits, abrégés et reformulés librement pour l’enseignement.':'Les cartes de faits s’appuient sur Lex.dk, danmarkshistorien.dk et le rapport du DIIS (2005).';
+ $('footL').textContent=v==='o1'?'La courbe de tension est votre interprétation – pas une mesure. La frise n’est pas à l’échelle en hauteur.':(v==='o2'||v==='o4')?'Les extraits de sources et les interprétations sont traduits, abrégés et reformulés librement pour l’enseignement.':'Les cartes de faits s’appuient sur des sources danoises : l’encyclopédie Lex.dk, le portail danmarkshistorien.dk et le rapport du DIIS (2005).';
  fitStage();setTimeout(fitStage,60);}
 
 function renderLogin(){const work=$('work'),cap=$('cap'),chk=$('chk'),fbx=$('fb'),nav=$('nav');
  const L=el('div','login');
  if(S){L.innerHTML='<h2>Connecté en tant que « '+esc(S.g)+' »</h2><p>Vos réponses sont sauvegardées automatiquement dans ce navigateur, vous pourrez donc continuer plus tard.</p>';const r=el('div','row');r.appendChild(btn('▶ Continuer','pri big',()=>go(S.view&&S.view!=='login'?S.view:'o1')));r.appendChild(btn('Changer de groupe / se déconnecter','',()=>{S=null;curView='login';render();}));L.appendChild(r);}
  else{L.innerHTML='<h2>Connectez-vous avec le nom de votre groupe</h2><p>Le nom du groupe figure sur toutes vos images, et vos réponses sont sauvegardées sous ce nom dans ce navigateur, vous pourrez donc continuer plus tard.</p>';
-  const inp=el('input');inp.type='text';inp.id='gname';inp.placeholder='Ex. : Groupe 3 – Ida, Ali et Sofie';inp.maxLength=60;inp.className='pulse';L.appendChild(inp);
+  const inp=el('input');inp.type='text';inp.id='gname';inp.placeholder='Ex. : Groupe 3 – Lucas, Inès et Noah';inp.maxLength=60;inp.className='pulse';L.appendChild(inp);
   const r=el('div','row');r.style.marginTop='10px';const b=btn('▶ Commencer avec la lecture audio','pri big',()=>doLogin(inp.value,true));r.appendChild(b);r.appendChild(btn('Commencer sans le son','big',()=>doLogin(inp.value,false)));L.appendChild(r);inp.onkeydown=e=>{if(e.key==='Enter')doLogin(inp.value,true);};
   L.appendChild(el('p','muted small','Avec la lecture audio, chaque exercice commence par une courte présentation. Vous pouvez toujours la réécouter avec le bouton 🔊 Présentation.'));
   const fsl=fsLabel();if(fsl){const lab=el('label','row small');lab.style.marginTop='10px';const cb=el('input');cb.type='checkbox';cb.id='fsStart';cb.checked=LS.get(KEY+'_fs')!=='0';cb.onchange=()=>LS.set(KEY+'_fs',cb.checked?'1':'0');lab.appendChild(cb);lab.appendChild(document.createTextNode(' '+fsl));L.appendChild(lab);L.appendChild(el('p','muted small','Appuyez sur Échap pour quitter le plein écran.'));}
@@ -660,18 +660,18 @@ function renderInfo(){const work=$('work'),cap=$('cap'),chk=$('chk'),fbx=$('fb')
  const rows=[
   ['1','Qu’était la guerre froide ? Les camps, les idéologies, la notion de « guerre froide » et les trois phases.','Exercice 1 a + présentation audio'],
   ['2','D’alliés à ennemis 1945–49 : Yalta, Potsdam, le rideau de fer, la doctrine Truman, le plan Marshall, le blocus de Berlin, l’OTAN.','Exercice 1 b–d'],
-  ['3','Analyse de sources : Truman et Jdanov en 1947. Provenance, preuves et approche fonctionnelle des sources. Éventuellement le discours de Truman en anglais (le programme exige des documents en anglais).','Exercice 2'],
+  ['3','Analyse de sources : Truman et Jdanov en 1947. Provenance, preuves et approche fonctionnelle des sources. Éventuellement le discours de Truman dans sa version originale anglaise.','Exercice 2'],
   ['4','Pourquoi la guerre froide a-t-elle commencé ? Types d’explications, acteur et structure, explication multifactorielle.','Exercice 3'],
   ['5','Crises et guerres par procuration : Corée, Hongrie, mur de Berlin, Cuba – et la détente.','Exercice 1 (révision de la courbe)'],
-  ['6','Le Danemark dans la guerre froide : l’OTAN en 1949, la politique nucléaire, « Hvis krigen kommer », la politique des notes de bas de page. Éventuellement une visite d’un musée de la guerre froide (par ex. REGAN Vest ou Stevnsfort).','Exercice 5'],
+  ['6','Le Danemark dans la guerre froide : l’OTAN en 1949, la politique nucléaire, la brochure « Si la guerre éclate », la politique des notes de bas de page. Éventuellement une visite d’un musée de la guerre froide (au Danemark, par ex. REGAN Vest ou Stevnsfort).','Exercice 5'],
   ['7','Historiographie et usages de l’histoire : qui était responsable – et pourquoi la réponse change-t-elle ?','Exercice 4 ★'],
   ['8','La fin 1985–91 et « une nouvelle guerre froide ? ». Problématiques et lien avec l’époque actuelle. Affiche / présentation orale.','Exercice 6 + Résultat']];
- work.innerHTML='<div class="wh"><h2>Proposition de plan de séquence · 8 séances de 90 min</h2><span class="muted small">Environ 12 heures sur les 190 heures d’histoire niveau A</span></div><table class="plan"><tr><th>Séance</th><th>Contenu</th><th>Dans l’applet</th></tr>'+rows.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</table>'+
-  '<p class="small muted" style="margin-top:10px">Le volume correspond à ce que l’on voit habituellement dans les descriptions d’enseignement danoises : d’un court aperçu de 6 à 8 séances à des séquences plus longues de 11 à 17 séances, qui incluent aussi par ex. le Vietnam, la Chine ou le Moyen-Orient.</p>';
- cap.innerHTML='<h2>Lien avec le programme (histoire A, stx, Danemark)</h2><div class="small">'+
-  '<b>Contenus obligatoires :</b> conflits et coopérations nationaux, régionaux et mondiaux · idéologies politiques, dont la lutte des idéologies au XXe siècle · histoire du Danemark · usages de l’histoire · théories et méthodes de la discipline. Le guide ministériel mentionne explicitement « la rivalité des superpuissances pendant la guerre froide ».<br><br>'+
+ work.innerHTML='<div class="wh"><h2>Proposition de plan de séquence · 8 séances de 90 min</h2><span class="muted small">Environ 12 heures de cours</span></div><table class="plan"><tr><th>Séance</th><th>Contenu</th><th>Dans l’applet</th></tr>'+rows.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</table>'+
+  '<p class="small muted" style="margin-top:10px">La séquence peut être raccourcie à un aperçu de 6 à 8 séances, ou élargie à 11 à 17 séances qui incluent aussi par ex. le Vietnam, la Chine ou le Moyen-Orient.</p>';
+ cap.innerHTML='<h2>Compétences travaillées</h2><div class="small">'+
+  '<b>Contenus :</b> conflits et coopérations nationaux, régionaux et mondiaux · idéologies politiques, dont la lutte des idéologies au XXe siècle · la rivalité des superpuissances pendant la guerre froide · un cas national : le Danemark · usages de l’histoire · méthodes de la discipline.<br><br>'+
   '<b>Objectifs travaillés dans l’applet :</b><br>• approche méthodique et critique du matériau historique (ex. 2, 5)<br>• types d’explications et principes de périodisation (ex. 1, 3, 6)<br>• interaction entre passé, présent et avenir · usages de l’histoire (ex. 4, 6)<br>• formuler des problématiques historiques et les relier à son époque (ex. 6)<br>• liens entre l’évolution danoise, européenne et mondiale (ex. 5)</div>';
- chk.innerHTML='<h3>Sources de l’applet</h3><div class="small">Programme d’histoire A, stx (ministère danois de l’Éducation, 2017) · Guide pour l’histoire A, stx et l’histoire B, hf-e (2024) · Lex.dk : « den kolde krig » · danmarkshistorien.dk · DIIS : Danmark under den kolde krig (2005) · Folketingstidende 1961–62 sur « Hvis krigen kommer ».</div>';
+ chk.innerHTML='<h3>Sources de l’applet</h3><div class="small">Programme d’histoire du lycée danois (ministère danois de l’Éducation, 2017) · l’encyclopédie danoise Lex.dk, article « La guerre froide » · le portail d’histoire danmarkshistorien.dk · DIIS : « Le Danemark pendant la guerre froide » (2005) · les comptes rendus du Parlement danois de 1961–62 sur la brochure « Si la guerre éclate ».</div>';
  fbx.innerHTML='<div class="fbm info small">Les données sont uniquement sauvegardées localement dans le navigateur des élèves (localStorage). Rien n’est envoyé nulle part. Les élèves rendent l’affiche, les images et leurs réponses sous forme de fichiers depuis <b>Résultat</b>.</div>';
  nav.innerHTML='';nav.appendChild(btn('◀ Retour','',()=>go(S?(S.view==='info'?'o1':S.view):'login')));}
 
@@ -696,7 +696,7 @@ function legend(ctx,x,y,cw,cols){ctx.font='14px '+FF;ctx.textAlign='left';EV.for
 function tlData(){return {pos:S.o1.pos,ok:S.o1.ok,div:S.o1.div,bands:isDone('o1','a'),names:isDone('o1','b'),showDiv:false};}
 function renderPoster(ctx){ctx.fillStyle='#fff';ctx.fillRect(0,0,1600,1000);ctx.textBaseline='alphabetic';ctx.textAlign='left';
  ctx.fillStyle='#1d2430';ctx.fillRect(0,0,1600,96);ctx.fillStyle='#fff';ctx.font='700 38px '+FF;ctx.fillText('La guerre froide 1945–1991',40,56);ctx.font='18px '+FF;ctx.fillText('Groupe : '+S.g+'   ·   '+stamp(),40,84);
- ctx.textAlign='right';ctx.font='15px '+FF;ctx.fillStyle='#c9d1dc';ctx.fillText('Histoire A · stx',1560,56);ctx.textAlign='left';
+ ctx.textAlign='right';ctx.font='15px '+FF;ctx.fillStyle='#c9d1dc';ctx.fillText('Histoire',1560,56);ctx.textAlign='left';
  ctx.save();ctx.translate(30,112);ctx.font='700 20px '+FF;ctx.fillStyle='#1d2430';ctx.fillText('Notre courbe de tension',10,20);ctx.translate(0,22);rtl(ctx,{x0:70,x1:900,yt:40,yb:420},tlData());ctx.restore();
  legend(ctx,40,600,310,3);
  let y=730;ctx.font='700 18px '+FF;ctx.fillStyle='#1d2430';ctx.fillText('Pourquoi la tension était-elle la plus forte ici ?',40,y);y+=24;ctx.font='15px '+SERIF;ctx.fillStyle='#323b4a';wrapText(ctx,S.o1.why||'–',40,y,880,21,3);
@@ -778,7 +778,7 @@ const SEG=[
  {o:'o5',show:'Exercice 5. Le Danemark dans la guerre froide.',say:'Exercice cinq. Le Danemark dans la guerre froide.',f:['#work']},
  {o:'o5',show:'Le Danemark avait été neutre pendant de nombreuses années, mais en 1949, il est devenu membre de l’OTAN.',say:'Le Danemark avait été neutre pendant de nombreuses années, mais en mille neuf cent quarante-neuf, il est devenu membre de l’OTAN.',f:['#work']},
  {o:'o5',show:'D’abord, vous remettez six événements danois dans le bon ordre.',say:'D’abord, vous remettez six événements danois dans le bon ordre.',f:['.ord']},
- {o:'o5',show:'Ensuite, vous analysez la brochure « Hvis krigen kommer », Si la guerre éclate, envoyée à tous les foyers danois en 1962.',say:'Ensuite, vous analysez la brochure danoise, Si la guerre éclate, envoyée à tous les foyers danois en mille neuf cent soixante-deux.',f:['#chk']},
+ {o:'o5',show:'Ensuite, vous analysez la brochure danoise « Si la guerre éclate », envoyée à tous les foyers danois en 1962.',say:'Ensuite, vous analysez la brochure danoise, Si la guerre éclate, envoyée à tous les foyers danois en mille neuf cent soixante-deux.',f:['#chk']},
  {o:'o5',show:'Pensez à l’approche fonctionnelle des sources : une source peut être utile pour une question et inutile pour une autre.',say:'Pensez à l’approche fonctionnelle des sources : une source peut être utile pour une question, et inutile pour une autre.',f:['#cap']},
  {o:'o5',show:'Pour finir, vous prenez position : le Danemark était-il un allié loyal ou un allié réservé au sein de l’OTAN ? Vous devez utiliser des preuves et aussi un contre-argument.',say:'Pour finir, vous prenez position : le Danemark était-il un allié loyal, ou un allié réservé au sein de l’OTAN ? Vous devez utiliser des preuves, et aussi un contre-argument.',f:['#chk']},
 
@@ -871,7 +871,7 @@ addEventListener('resize',fitStage);
 
 /* ================= DÉMARRAGE ================= */
 document.title='La guerre froide 1945–1991 · séquence d’exercices';
-$('footR').innerHTML='La guerre froide · MQ-applet · Version '+VERSION+' · '+VDATE+' · <a href="#" id="spk">speak</a>';
+$('footR').innerHTML='La guerre froide · MQ-applet · Version '+VERSION+' · '+VDATE+' · <a href="#" id="spk">texte de la narration</a>';
 $('spk').onclick=e=>{e.preventDefault();dlBlob(new Blob([speakTxt()],{type:'text/plain;charset=utf-8'}),'speak_guerre_froide_fr.txt');};
 try{if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{if(tour)renderTour();};}}catch(e){}
 if(window.__AUTO&&window.__AUTO.group){S=load(window.__AUTO.group);if(!S.view||S.view==='login')S.view='o1';save();
